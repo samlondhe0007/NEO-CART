@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeoMart | The Advanced Shopping Mall</title>
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <!-- Navigation Header -->
+    <header class="navbar">
+        <div class="container nav-content">
+            <a href="/" class="logo">
+                <i class="fas fa-shopping-bag" style="color: var(--primary);"></i> Neo<span>Mart</span>
+            </a>
+
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="search-input" placeholder="Search NeoMart catalog, tech, fashion...">
+            </div>
+
+            <div class="nav-actions">
+                <a href="/admin.html" id="admin-btn" class="btn btn-outline" style="display: none; border-color: rgba(99, 102, 241, 0.5); color: #a5b4fc;">
+                    <i class="fas fa-shield-alt"></i> Admin Control Panel
+                </a>
+
+                <button id="my-orders-btn" class="btn btn-outline" style="display: none;" onclick="AuthManager.showProfileModal(); loadUserOrders();">
+                    <i class="fas fa-box-open"></i> My Orders
+                </button>
+
+                <button class="btn-icon" id="cart-btn" title="View Cart">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span class="badge" id="cart-count">0</span>
+                </button>
+
+                <button class="btn-icon" id="user-btn" title="User Profile / Account" style="width: auto; padding: 0 16px; border-radius: var(--radius-full);">
+                    <i class="fas fa-user"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="container">
+        <!-- Hero Showcase Banner -->
+        <section class="hero-section">
+            <div class="hero-card">
+                <div class="hero-content">
+                    <span class="hero-tag"><i class="fas fa-bolt"></i> Welcome to NeoMart</span>
+                    <h1 class="hero-title">The Advanced Shopping Mall</h1>
+                    <p class="hero-subtitle">Discover handcrafted electronics, trendy fashion, and luxury home essentials delivered straight to your doorstep.</p>
+                    <button class="btn btn-primary" onclick="document.getElementById('products-section').scrollIntoView({behavior: 'smooth'})">
+                        Explore Catalog <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category Ribbon -->
+        <section style="margin-bottom: 20px;">
+            <div class="section-title">
+                <h2>Browse by Category</h2>
+            </div>
+            <div class="categories-container" id="categories-container">
+                <!-- Dynamically loaded -->
+            </div>
+        </section>
+
+        <!-- Product Grid Section -->
+        <section id="products-section">
+            <div class="section-title">
+                <h2>Featured Products</h2>
+            </div>
+            <div class="products-grid" id="products-grid">
+                <!-- Dynamically populated products -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Cart Sliding Drawer Overlay -->
+    <div class="drawer-overlay" id="drawer-overlay"></div>
+    <div class="cart-drawer" id="cart-drawer">
+        <div class="drawer-header">
+            <h3><i class="fas fa-shopping-bag" style="color: var(--primary);"></i> Your Cart</h3>
+            <button class="btn-icon" id="close-cart"><i class="fas fa-times"></i></button>
+        </div>
+
+        <div class="drawer-body" id="cart-items">
+            <!-- Dynamic Cart Items -->
+        </div>
+
+        <div class="drawer-footer">
+            <div class="summary-row">
+                <span>Subtotal:</span>
+                <span id="cart-total">$0.00</span>
+            </div>
+            <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="openCheckoutModal()">
+                Proceed to Checkout <i class="fas fa-lock"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Auth Modal (Login / Register) -->
+    <div class="modal-overlay" id="auth-modal">
+        <div class="modal-content">
+            <button class="btn-icon" style="position: absolute; top: 16px; right: 16px;" onclick="AuthManager.hideAuthModal()">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <!-- Login Form -->
+            <div id="login-form">
+                <h2 style="margin-bottom: 8px;">Welcome Back</h2>
+                <p style="color: var(--text-muted); margin-bottom: 24px;">Login to access your cart and manage orders.</p>
+                <form onsubmit="handleLoginSubmit(event)">
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="login-email" required placeholder="customer@shop.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="login-password" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 10px;">
+                        Sign In <i class="fas fa-sign-in-alt"></i>
+                    </button>
+                </form>
+                <p style="text-align: center; margin-top: 20px; color: var(--text-muted); font-size: 0.9rem;">
+                    Don't have an account? <a href="#" style="color: var(--primary); font-weight: 600;" onclick="AuthManager.showAuthModal('register')">Register here</a>
+                </p>
+                <div style="margin-top: 20px; padding: 12px; background: rgba(255,255,255,0.03); border-radius: 8px; font-size: 0.82rem; color: var(--text-muted);">
+                    <strong>Demo Accounts:</strong><br>
+                    Customer: <code>user@shop.com</code> / <code>user123</code><br>
+                    Admin: <code>admin@shop.com</code> / <code>admin123</code>
+                </div>
+            </div>
+
+            <!-- Register Form -->
+            <div id="register-form" style="display: none;">
+                <h2 style="margin-bottom: 8px;">Create Account</h2>
+                <p style="color: var(--text-muted); margin-bottom: 24px;">Join AURA to start shopping today.</p>
+                <form onsubmit="handleRegisterSubmit(event)">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="reg-name" required placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="reg-email" required placeholder="john@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="reg-password" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 10px;">
+                        Register Now <i class="fas fa-user-plus"></i>
+                    </button>
+                </form>
+                <p style="text-align: center; margin-top: 20px; color: var(--text-muted); font-size: 0.9rem;">
+                    Already have an account? <a href="#" style="color: var(--primary); font-weight: 600;" onclick="AuthManager.showAuthModal('login')">Sign In</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Profile & Order History Modal -->
+    <div class="modal-overlay" id="profile-modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <button class="btn-icon" style="position: absolute; top: 16px; right: 16px;" onclick="document.getElementById('profile-modal').classList.remove('active')">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2 style="margin-bottom: 4px;">User Profile</h2>
+            <p style="color: var(--text-muted); margin-bottom: 20px;">Manage account details and view purchase history.</p>
+
+            <div style="background: var(--bg-card); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--border-glass); margin-bottom: 24px;">
+                <p><strong>Name:</strong> <span id="profile-name"></span></p>
+                <p><strong>Email:</strong> <span id="profile-email"></span></p>
+                <p><strong>Role:</strong> <span id="profile-role" style="color: var(--accent); font-weight: 700;"></span></p>
+                <button class="btn btn-outline" style="margin-top: 12px; color: var(--danger); border-color: rgba(239,68,68,0.3);" onclick="AuthManager.logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout Account
+                </button>
+            </div>
+
+            <h3>My Orders History</h3>
+            <div id="user-orders-list" style="max-height: 250px; overflow-y: auto; margin-top: 12px;">
+                <!-- Dynamic Orders -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal-overlay" id="checkout-modal">
+        <div class="modal-content">
+            <button class="btn-icon" style="position: absolute; top: 16px; right: 16px;" onclick="document.getElementById('checkout-modal').classList.remove('active')">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2 style="margin-bottom: 8px;">Complete Order</h2>
+            <p style="color: var(--text-muted); margin-bottom: 20px;">Enter shipping and payment details.</p>
+
+            <form onsubmit="handleCheckoutSubmit(event)">
+                <div class="form-group">
+                    <label>Shipping Address</label>
+                    <textarea id="checkout-address" rows="3" required placeholder="123 Shopping St, Suite 400, New York, NY 10001"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <select id="checkout-payment">
+                        <option value="CREDIT_CARD">Credit / Debit Card</option>
+                        <option value="PAYPAL">PayPal</option>
+                        <option value="COD">Cash on Delivery</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 16px;">
+                    Place Order Now <i class="fas fa-check-circle"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript Scripts -->
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        async function handleLoginSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            try {
+                const res = await ApiClient.login(email, password);
+                ApiClient.setAuthToken(res.data.token);
+                AuthManager.currentUser = res.data;
+                AuthManager.updateAuthUI(res.data);
+                AuthManager.hideAuthModal();
+                showToast('Login successful!', 'success');
+                CartManager.loadCart();
+            } catch (err) {
+                showToast(err.message || 'Login failed', 'error');
+            }
+        }
+
+        async function handleRegisterSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            try {
+                const res = await ApiClient.register(name, email, password);
+                ApiClient.setAuthToken(res.data.token);
+                AuthManager.currentUser = res.data;
+                AuthManager.updateAuthUI(res.data);
+                AuthManager.hideAuthModal();
+                showToast('Account created successfully!', 'success');
+                CartManager.loadCart();
+            } catch (err) {
+                showToast(err.message || 'Registration failed', 'error');
+            }
+        }
+
+        function openCheckoutModal() {
+            if (!ApiClient.getAuthToken()) {
+                showToast('Please login to checkout', 'error');
+                AuthManager.showAuthModal('login');
+                return;
+            }
+            if (!CartManager.cart.items || CartManager.cart.items.length === 0) {
+                showToast('Your cart is empty', 'error');
+                return;
+            }
+            CartManager.toggleDrawer(false);
+            document.getElementById('checkout-modal').classList.add('active');
+        }
+
+        async function handleCheckoutSubmit(e) {
+            e.preventDefault();
+            const address = document.getElementById('checkout-address').value;
+            const payment = document.getElementById('checkout-payment').value;
+            try {
+                const res = await ApiClient.checkout(address, payment);
+                document.getElementById('checkout-modal').classList.remove('active');
+                showToast('Order placed successfully!', 'success');
+                CartManager.loadCart();
+                loadUserOrders();
+            } catch (err) {
+                showToast(err.message || 'Checkout failed', 'error');
+            }
+        }
+
+        async function loadUserOrders() {
+            try {
+                const res = await ApiClient.getMyOrders();
+                const container = document.getElementById('user-orders-list');
+                if (!container) return;
+
+                if (res.data.length === 0) {
+                    container.innerHTML = '<p style="color: var(--text-muted);">No orders found.</p>';
+                    return;
+                }
+
+                container.innerHTML = res.data.map(o => `
+                    <div style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px; margin-bottom: 8px; border: 1px solid var(--border-glass);">
+                        <div style="display: flex; justify-content: space-between; font-weight: 700;">
+                            <span>Order #${o.id}</span>
+                            <span>$${o.totalAmount.toFixed(2)}</span>
+                        </div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
+                            Status: <strong style="color: var(--primary);">${o.status}</strong> | Date: ${new Date(o.createdAt).toLocaleDateString()}
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error(err);
+            }
+        }
+    </script>
+</body>
+</html>
